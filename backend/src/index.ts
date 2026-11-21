@@ -16,7 +16,14 @@ import statementRoutes from "./routes/statement.js";
 
 const app = express();
 app.use(helmet());
-app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") ?? true }));
+app.use(
+	cors({
+		origin: "https://mine-efi1.vercel.app",
+		methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+		allowedHeaders: ["Content-Type", "Authorization"],
+		credentials: true,
+	}),
+);
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
