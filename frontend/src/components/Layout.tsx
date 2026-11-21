@@ -33,7 +33,7 @@ export default function Layout() {
           <p className="mb-4 hidden px-2 text-[10px] text-slate-400 md:block">فضای کاری معدن</p>
           <nav className="flex gap-1 overflow-x-auto md:flex-col md:gap-1.5">
             {links.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={link}>
+              <NavLink key={item.to} to={item.to} end={item.end} replace className={link}>
                 <span className="w-5 text-center text-base" aria-hidden="true">{item.icon}</span>
                 <span className="whitespace-nowrap">{item.label}</span>
               </NavLink>

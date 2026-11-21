@@ -1,7 +1,6 @@
-import { useState, useEffect } from "react";
-import { supabase } from "./utils/supabase";
+import { useEffect, useRef, useState } from "react";
 
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import type { ReactElement } from "react";
 import { useAuth } from "./auth";
 import Layout from "./components/Layout";
@@ -31,7 +30,61 @@ function Protected({
 }
 
 export default function App() {
+	const location = useLocation();
+	const [showExitHint, setShowExitHint] = useState(false);
+	const lastBackPress = useRef(0);
+	const hintTimeout = useRef<number>();
+
+	useEffect(() => {
+		window.history.replaceState(
+			{ ...window.history.state, __appExitGuard: "base" },
+			"",
+		);
+		window.history.pushState(
+			{ ...window.history.state, __appExitGuard: "sentinel" },
+			"",
+		);
+
+		const onPopState = () => {
+			const now = Date.now();
+
+			if (now - lastBackPress.current < 2000) {
+				window.history.go(-1);
+				return;
+			}
+
+			lastBackPress.current = now;
+			window.history.pushState(
+				{ ...window.history.state, __appExitGuard: "sentinel" },
+				"",
+			);
+			setShowExitHint(true);
+			window.clearTimeout(hintTimeout.current);
+			hintTimeout.current = window.setTimeout(() => setShowExitHint(false), 2000);
+		};
+
+		window.addEventListener("popstate", onPopState);
+		return () => {
+			window.removeEventListener("popstate", onPopState);
+			window.clearTimeout(hintTimeout.current);
+		};
+	}, []);
+
+	useEffect(() => {
+		if (window.history.state?.__appExitGuard !== "sentinel") {
+			window.history.replaceState(
+				{ ...window.history.state, __appExitGuard: "base" },
+				"",
+			);
+			window.history.pushState(
+				{ ...window.history.state, __appExitGuard: "sentinel" },
+				"",
+			);
+		}
+	}, [location.key]);
+
 	return (
+		<>
 		<Routes>
 			<Route path="/login" element={<Login />} />
 			<Route
@@ -60,5 +113,11 @@ export default function App() {
 			</Route>
 			<Route path="*" element={<Navigate to="/" replace />} />
 		</Routes>
+		{showExitHint && (
+			<div className="fixed bottom-5 left-1/2 z-[100] -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2 text-xs text-white shadow-lg" role="status">
+				برای خروج دوباره بازگشت را بزنید
+			</div>
+		)}
+		</>
 	);
 }
