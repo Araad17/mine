@@ -27,7 +27,7 @@ export async function htmlToPdf(html: string, margin: PdfMargins = defaultMargin
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const n = (v: number, d = 2) => Number(v).toLocaleString('en-US', { maximumFractionDigits: d });
-const dateFa = (v: string) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' })
+const dateFa = (v: string) => new Intl.DateTimeFormat('fa-AF-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' })
   .format(new Date(`${String(v).slice(0, 10)}T12:00:00`));
 const unitFa = (u: string) => (u === 'ton' ? 'تن' : 'کیلو');
 const status = (total: number, paid: number) => (paid >= total ? 'تصفیه شده' : paid > 0 ? 'تصفیه جزئی' : 'تصفیه نشده');
@@ -157,7 +157,7 @@ export function invoiceHtml(s: any) {
 export function statementHtml(st: any) {
   const t = st.totals;
   const rows = st.shipments.map((s: any) => `<tr>
-    <td>${s.id}</td><td>${esc(s.ship_date)}</td><td>${esc(s.material)}</td><td class="num">${s.truck_count}</td>
+    <td>${s.id}</td><td>${esc(dateFa(s.ship_date))}</td><td>${esc(s.material)}</td><td class="num">${s.truck_count}</td>
     <td class="num">${n(s.total_quantity, 3)} ${unitFa(s.unit)}</td><td class="num">${n(s.unit_price)}</td>
     <td class="num">${n(s.total_amount)}</td><td class="num">${n(s.paid)}</td><td class="num">${n(s.remaining)}</td><td>${status(s.total_amount, s.paid)}</td></tr>`).join('');
   return wrap(`صورت حساب ${st.receiver.name}`, `

@@ -3,19 +3,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../api';
 import type { Material, Receiver, ShipmentDetail, Truck, Unit } from '../types';
 import { CURRENCY, downloadPdf, errMsg, fmt, today, unitFa } from '../lib';
+import { afghanParts, formatAfghanDate, formatAfghanMonth } from '../utils/afghanDate';
 
 type TruckInput = Omit<Truck, 'load_amount'> & { load_amount: number | '' };
 const emptyTruck = (): TruckInput => ({ driver_name: '', plate_number: '', load_amount: '' });
-const persianCalendar = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'long', day: 'numeric' });
-const parsePersianNumber = (value: string) => Number(value.replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))));
-
 function persianParts(date: Date) {
-  const parts = persianCalendar.formatToParts(date);
-  return {
-    day: parsePersianNumber(parts.find((part) => part.type === 'day')?.value ?? ''),
-    month: parts.find((part) => part.type === 'month')?.value ?? '',
-    year: parsePersianNumber(parts.find((part) => part.type === 'year')?.value ?? ''),
-  };
+  return afghanParts(date);
 }
 
 function toDateInput(date: Date) {
@@ -51,7 +44,7 @@ function DateCalendar({ value, onChange }: { value: string; onChange: (date: str
       isSelected: toDateInput(date) === value,
     };
   });
-  const monthLabel = persianCalendar.format(monthStart);
+  const monthLabel = formatAfghanMonth(monthStart);
   const moveMonth = (amount: number) => {
     const next = new Date(monthStart);
     next.setDate(next.getDate() + amount * 35);
@@ -84,7 +77,7 @@ function DateCalendar({ value, onChange }: { value: string; onChange: (date: str
           </button>
         ))}
       </div>
-      <p className="mt-2 text-center text-[10px] text-emerald-700">{persianCalendar.format(selectedDate)}</p>
+      <p className="mt-2 text-center text-[10px] text-emerald-700">{formatAfghanDate(selectedDate)}</p>
     </section>
   );
 }
@@ -238,7 +231,14 @@ export default function ShipmentForm() {
               </div>
               <div>
                 <label htmlFor="shipment-date">تاریخ ارسال *</label>
-                <input id="shipment-date" type="date" required value={date} onChange={(event) => setDate(event.target.value)} />
+                <input
+                  id="shipment-date"
+                  type="text"
+                  required
+                  readOnly
+                  value={formatAfghanDate(date)}
+                  dir="rtl"
+                />
               </div>
               <div>
                 <label>تعداد موتر</label>

@@ -2,10 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
 import type { Shipment } from '../types';
-import { CURRENCY, downloadPdf, errMsg, fmt, statusOf } from '../lib';
-
-const persianDate = (value: string | Date, options: Intl.DateTimeFormatOptions = {}) =>
-  new Intl.DateTimeFormat('fa-IR', options).format(new Date(value));
+import { CURRENCY, downloadPdf, errMsg, fmt, formatAfghanDate, formatAfghanMonth, statusOf } from '../lib';
 
 export default function Dashboard() {
   const [shipments, setShipments] = useState<Shipment[]>([]);
@@ -35,7 +32,7 @@ export default function Dashboard() {
           ? sum + Number(shipment.total_quantity) * (shipment.unit === 'kg' ? 0.001 : 1)
           : sum
       ), 0);
-      return { key, label: persianDate(month, { month: 'long' }), quantity };
+      return { key, label: formatAfghanMonth(month), quantity };
     });
   }, [shipments]);
 
@@ -61,7 +58,7 @@ export default function Dashboard() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-lg bg-white px-5 py-3 text-sm text-slate-600 shadow-sm">
-            {persianDate(new Date(), { month: 'long', year: 'numeric' })}
+            {formatAfghanMonth(new Date())}
           </span>
           <Link to="/shipments/new" className="inline-flex items-center gap-2 rounded-lg bg-[#f3b33d] px-5 py-3 text-sm font-bold text-[#202b32] shadow-sm transition hover:bg-[#e8a92f]">
             <span aria-hidden="true">＋</span> ثبت ارسال جدید
@@ -136,7 +133,7 @@ export default function Dashboard() {
                   <tr key={shipment.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
                     <td className="whitespace-nowrap px-3 py-3">
                       <Link to={`/shipments/${shipment.id}`} className="font-medium text-slate-800 hover:text-emerald-700">#{shipment.id}</Link>
-                      <span className="mr-2 text-slate-500">{persianDate(`${shipment.ship_date}T00:00:00`, { year: 'numeric', month: '2-digit', day: '2-digit' })}</span>
+                      <span className="mr-2 text-slate-500">{formatAfghanDate(shipment.ship_date)}</span>
                     </td>
                     <td className="px-3 py-3">{shipment.receiver_name}</td>
                     <td className="whitespace-nowrap px-3 py-3">{fmt(shipment.total_quantity, 3)} {shipment.unit === 'ton' ? 'تن' : 'کیلو'}</td>

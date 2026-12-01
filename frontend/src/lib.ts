@@ -1,5 +1,6 @@
 import api from './api';
 import type { Unit } from './types';
+export { afghanParts, formatAfghanDate, formatAfghanMonth } from './utils/afghanDate';
 
 export const CURRENCY = 'افغانی';
 export const fmt = (n: number, d = 2) => Number(n).toLocaleString('en-US', { maximumFractionDigits: d });

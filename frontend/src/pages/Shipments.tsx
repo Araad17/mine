@@ -2,13 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
 import type { Shipment } from '../types';
-import { CURRENCY, downloadPdf, errMsg, fmt, statusOf, unitFa } from '../lib';
+import { CURRENCY, downloadPdf, errMsg, fmt, formatAfghanDate, statusOf, unitFa } from '../lib';
 
 const pageSize = 6;
 
-const persianDate = (value: string) => new Intl.DateTimeFormat('fa-IR', {
-  year: 'numeric', month: '2-digit', day: '2-digit',
-}).format(new Date(`${value}T00:00:00`));
+const persianDate = (value: string) => formatAfghanDate(value);
 
 export default function Shipments() {
   const [rows, setRows] = useState<Shipment[]>([]);
@@ -95,10 +93,12 @@ export default function Shipments() {
           <div>
             <label htmlFor="shipment-from">از تاریخ</label>
             <input id="shipment-from" type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
+            {from && <span className="mt-1 block text-[10px] text-emerald-700">{persianDate(from)}</span>}
           </div>
           <div>
             <label htmlFor="shipment-to">تا تاریخ</label>
             <input id="shipment-to" type="date" value={to} onChange={(event) => setTo(event.target.value)} />
+            {to && <span className="mt-1 block text-[10px] text-emerald-700">{persianDate(to)}</span>}
           </div>
           <div>
             <label htmlFor="shipment-status">وضعیت حساب</label>

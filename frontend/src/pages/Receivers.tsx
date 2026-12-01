@@ -2,12 +2,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api';
 import type { Receiver, Statement } from '../types';
-import { CURRENCY, downloadPdf, errMsg, fmt, today } from '../lib';
+import { CURRENCY, downloadPdf, errMsg, fmt, formatAfghanDate, today } from '../lib';
 
 const blankReceiver = { name: '', phone: '', address: '' };
-const persianDate = (value: string) => new Intl.DateTimeFormat('fa-IR', {
-  year: 'numeric', month: '2-digit', day: '2-digit',
-}).format(new Date(`${value.slice(0, 10)}T00:00:00`));
+const persianDate = (value: string) => formatAfghanDate(value);
 
 export default function Receivers() {
   const [params] = useSearchParams();
@@ -288,6 +286,7 @@ export default function Receivers() {
             <div>
               <label htmlFor="payment-date">تاریخ پرداخت</label>
               <input id="payment-date" type="date" required value={paymentDate} onChange={(event) => setPaymentDate(event.target.value)} />
+              <span className="mt-1 block text-[10px] text-emerald-700">{persianDate(paymentDate)}</span>
             </div>
             <div>
               <label htmlFor="payment-amount">مبلغ پرداخت / {CURRENCY}</label>

@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../api';
 import type { ShipmentDetail } from '../types';
-import { CURRENCY, downloadPdf, errMsg, fmt, statusOf, today, unitFa } from '../lib';
+import { CURRENCY, downloadPdf, errMsg, fmt, formatAfghanDate, statusOf, today, unitFa } from '../lib';
 
 export default function ShipmentView() {
   const { id } = useParams();
@@ -52,7 +52,7 @@ export default function ShipmentView() {
       </div>
 
       <div className="card grid gap-3 md:grid-cols-4">
-        <Info k="تاریخ" v={s.ship_date} /><Info k="گیرنده" v={s.receiver_name} />
+        <Info k="تاریخ" v={formatAfghanDate(s.ship_date)} /><Info k="گیرنده" v={s.receiver_name} />
         <Info k="نوعیت جنس" v={s.material} /><Info k="تعداد موتر" v={String(s.truck_count)} />
         <Info k="مقدار کل" v={`${fmt(s.total_quantity, 3)} ${unitFa(s.unit)}`} />
         <Info k={`فی هر ${unitFa(s.unit)}`} v={`${fmt(s.unit_price)} ${CURRENCY}`} />
@@ -76,7 +76,7 @@ export default function ShipmentView() {
         <h2 className="font-bold">پرداخت‌ها</h2>
         {s.payments.map((p) => (
           <div key={p.id} className="flex items-center gap-4 border-b border-coal-100 pb-2 text-sm">
-            <span>{p.paid_at}</span><b className="num">{fmt(p.amount)} {CURRENCY}</b><span className="text-coal-500">{p.note}</span>
+            <span>{formatAfghanDate(p.paid_at)}</span><b className="num">{fmt(p.amount)} {CURRENCY}</b><span className="text-coal-500">{p.note}</span>
             <button className="mr-auto text-red-700" onClick={() => delPayment(p.id)}>حذف</button>
           </div>
         ))}
@@ -84,7 +84,7 @@ export default function ShipmentView() {
         {s.remaining > 0 && (
           <form onSubmit={addPayment} className="grid items-end gap-3 md:grid-cols-4">
             <div><label>مبلغ پرداخت</label><input type="number" min="0.01" step="0.01" max={s.remaining} required dir="ltr" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
-            <div><label>تاریخ</label><input type="date" required value={paidAt} onChange={(e) => setPaidAt(e.target.value)} /></div>
+            <div><label>تاریخ</label><input type="date" required value={paidAt} onChange={(e) => setPaidAt(e.target.value)} /><span className="mt-1 block text-[10px] text-emerald-700">{formatAfghanDate(paidAt)}</span></div>
             <div><label>توضیحات</label><input value={note} onChange={(e) => setNote(e.target.value)} /></div>
             <button className="btn">ثبت پرداخت</button>
           </form>

@@ -2,11 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api';
 import type { Receiver, Statement } from '../types';
-import { CURRENCY, downloadPdf, errMsg, fmt, unitFa } from '../lib';
+import { CURRENCY, downloadPdf, errMsg, fmt, formatAfghanDate, unitFa } from '../lib';
 
-const persianDate = (value: string) => new Intl.DateTimeFormat('fa-IR', {
-  year: 'numeric', month: '2-digit', day: '2-digit',
-}).format(new Date(`${value.slice(0, 10)}T00:00:00`));
+const persianDate = (value: string) => formatAfghanDate(value);
 
 export default function StatementPage() {
   const [params] = useSearchParams();
@@ -114,10 +112,12 @@ export default function StatementPage() {
           <div>
             <label htmlFor="report-from">از تاریخ</label>
             <input id="report-from" type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
+            {from && <span className="mt-1 block text-[10px] text-emerald-700">{persianDate(from)}</span>}
           </div>
           <div>
             <label htmlFor="report-to">تا تاریخ</label>
             <input id="report-to" type="date" value={to} onChange={(event) => setTo(event.target.value)} />
+            {to && <span className="mt-1 block text-[10px] text-emerald-700">{persianDate(to)}</span>}
           </div>
           <button type="submit" disabled={!receiverId || loadingStatement} className="h-10 rounded-lg bg-[#20332e] px-8 text-xs font-bold text-white hover:bg-[#2c4941] disabled:opacity-50">نمایش گزارش</button>
         </div>
